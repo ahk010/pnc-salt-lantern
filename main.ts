@@ -1,20 +1,23 @@
-// main.ts - direct import of vendor buildDossier
+// main.ts - direct buildDossier caller (robust repo root via import.meta.url)
 import * as fs from 'fs';
 import * as path from 'path';
-import { buildDossier } from './vendor/makefun-game.ts';
+import { fileURLToPath } from 'url';
+import { buildDossier, DossierError } from './vendor/makefun-game.ts';
 
+const repoRoot = path.resolve(fileURLToPath(new URL('.', import.meta.url)));
 const OUT = process.env.MAKEFUN_OUTPUT_DIR || '/output';
-const repoRoot = process.cwd();
 
 async function main(){
   try{
-    // ensure out
+    // ensure out exists
     fs.mkdirSync(OUT, { recursive: true });
-    // copy game/ and screenshots/ into OUT
+
+    // copy game/ and screenshots/ from repoRoot into OUT
     const gameSrc = path.join(repoRoot, 'game');
     const shotsSrc = path.join(repoRoot, 'screenshots');
     const gameDest = path.join(OUT, 'game');
     const shotsDest = path.join(OUT, 'screenshots');
+
     if(fs.existsSync(gameSrc)) fs.cpSync(gameSrc, gameDest, { recursive: true });
     if(fs.existsSync(shotsSrc)) fs.cpSync(shotsSrc, shotsDest, { recursive: true });
 
@@ -26,18 +29,17 @@ async function main(){
       game_path_max_bytes: 1000
     };
 
-    // call buildDossier directly
-    // buildDossier returns an object; write it to dossier.json
-    const result = await buildDossier(OUT, caps);
-    const dossier = path.join(OUT, 'dossier.json');
-    fs.writeFileSync(dossier, JSON.stringify(result, null, 2));
-    console.log('Dossier created:', dossier);
-    console.log('Lines in main.ts:', fs.readFileSync(path.join(process.cwd(),'main.ts'), 'utf8').split('\n').length);
+    // call buildDossier and write its returned content verbatim
+    const dossier = await buildDossier(OUT, caps);
+    const dossierPath = path.join(OUT, 'dossier.json');
+    fs.writeFileSync(dossierPath, dossier);
+
+    console.log('Dossier created:', dossierPath);
     process.exit(0);
   }catch(err:any){
-    // handle DossierError via refusalReport if available
+    // DossierError -> print refusalReport if available
     try{
-      if(typeof refusalReport === 'function'){
+      if(err && err.name === 'DossierError' && typeof refusalReport === 'function'){
         console.error(refusalReport(OUT, 'game', caps, err));
         process.exit(1);
       }
