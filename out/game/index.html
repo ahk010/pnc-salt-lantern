@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Salt Lantern</title>
+  <style>
+    :root{--bg:#0d1018;--cream:#f3e6cf;--gold:rgba(255,207,122,0.95)}
+    html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;font-family: Georgia, 'Times New Roman', serif;color:var(--cream)}
+
+    canvas#stage{position:fixed;left:50%;top:0;transform:translateX(-50%);background:linear-gradient(#0b1220,#07101a);box-shadow:0 8px 30px rgba(0,0,0,0.6);}
+
+    /* title fixed on canvas */
+    .title-block{position:fixed;left:22px;top:16px;z-index:5;pointer-events:none}
+    .title-block h1{margin:0;font-size:22px;letter-spacing:5px;color:var(--cream);text-shadow:0 2px 6px rgba(10,6,6,0.6)}
+    .title-block p{margin:2px 0 0;font-size:13px;font-style:italic;color:rgba(255,222,170,0.95)}
+
+    /* HUD fixed bottom */
+    .hud{position:fixed;left:0;right:0;bottom:0;height:160px;pointer-events:none}
+    .hud-bg{position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(180deg,#231815,#0b0908);background-image:repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 8px);box-shadow:inset 0 2px 12px rgba(0,0,0,0.6)}
+
+    .dialogue{position:fixed;left:24px;right:392px;bottom:16px;height:128px;padding:14px 18px;border-radius:8px;background:#2a1f1c;border:2px solid rgba(255,207,122,0.18);box-shadow:inset 0 6px 16px rgba(0,0,0,0.6);pointer-events:auto;overflow:hidden}
+    #speaker{font-size:18px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px}
+    #line{font-size:26px;line-height:1.25;color:var(--cream);max-height:3.75em;overflow:hidden}
+
+    .pockets{position:fixed;right:24px;bottom:16px;width:360px;height:128px;border-radius:8px;padding:10px 12px;box-sizing:border-box;background:linear-gradient(180deg,#1a1412,#0c0a09);pointer-events:auto}
+    .pockets h3{margin:0;font-size:16px;letter-spacing:3px;color:var(--cream)}
+    #slots{margin-top:8px;display:flex;gap:8px}
+    .slot-btn{width:66px;height:66px;background:transparent;border-radius:6px;border:1px dashed rgba(255,255,255,0.08);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--cream);font-size:11px;padding:4px;cursor:pointer}
+    .slot-filled{background:rgba(0,0,0,0.45);border:1px solid rgba(255,207,122,0.18);box-shadow:0 0 12px rgba(255,207,122,0);}
+    .slot-empty{opacity:0.45}
+    .slot-selected{box-shadow:0 0 18px rgba(255,207,122,0.45);}
+    .slot-name{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:rgba(243,230,207,0.95)}
+
+    #tooltip{position:fixed;pointer-events:none;padding:6px 10px;background:rgba(10,10,12,0.8);color:var(--cream);border-radius:8px;font-size:14px;display:none;border:1px solid rgba(255,207,122,0.12)}
+    #held{position:fixed;pointer-events:none;display:none;padding:6px 8px;background:rgba(0,0,0,0.5);border-radius:6px;color:var(--cream);font-size:13px}
+    #hint{position:fixed;right:24px;bottom:198px;font-size:12px;color:rgba(243,230,207,0.8)}
+
+    button.slot-btn{border:none}
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1280" height="560" aria-label="The Salt Lantern game stage showing a hand-painted dusk harbor and lighthouse scene"></canvas>
+
+  <div class="title-block">
+    <h1>THE SALT LANTERN</h1>
+    <p>a Harrow's Reach story</p>
+  </div>
+
+  <div class="hud">
+    <div class="hud-bg"></div>
+  </div>
+
+  <div class="dialogue" role="status" aria-live="polite">
+    <div id="speaker"></div>
+    <div id="line"></div>
+  </div>
+
+  <div class="pockets">
+    <h3>POCKETS</h3>
+    <div id="slots" aria-label="inventory slots"></div>
+  </div>
+
+  <div id="hint">Click to look • Click a pocket to hold an item • Space continues</div>
+  <div id="tooltip"></div>
+  <div id="held"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
